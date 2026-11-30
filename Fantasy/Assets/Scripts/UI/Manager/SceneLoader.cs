@@ -25,4 +25,18 @@ public class SceneLoader : MonoBehaviour
     public void LoadMainMenu() => LoadScene("MainMenu");
     public void LoadGame()     => LoadScene("Test");
     public void ReloadCurrent() => LoadScene(SceneManager.GetActiveScene().name);
+
+    public void LoadNext()
+    {
+        int next = SceneManager.GetActiveScene().buildIndex + 1;
+
+        if (next >= SceneManager.sceneCountInBuildSettings)
+        {
+            Debug.LogWarning("as cenas acabaram");
+            LoadMainMenu();
+            return;
+        }
+
+        SceneManager.LoadScene(next);
+    }
 }

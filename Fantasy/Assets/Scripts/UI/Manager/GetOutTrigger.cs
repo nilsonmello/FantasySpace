@@ -6,6 +6,9 @@ public class GetOutTrigger : MonoBehaviour
 {
     [SerializeField] private string playerTag = "Player";
 
+    [Header("Behaviour")]
+    [SerializeField] private bool triggerAutomatically = false;
+
     [Header("Input")]
     [SerializeField] private InputActionReference interactAction;
 
@@ -32,6 +35,12 @@ public class GetOutTrigger : MonoBehaviour
         playerInside = true;
         playerMovement = other.GetComponentInParent<PlayerMovementBase>();
 
+        if (triggerAutomatically)
+        {
+            Activate();
+            return;
+        }
+
         if (promptObject != null) promptObject.SetActive(true);
     }
 
@@ -45,17 +54,26 @@ public class GetOutTrigger : MonoBehaviour
 
     private void Update()
     {
+        if (triggerAutomatically) return;
         if (!playerInside || used) return;
         if (UIManager.Instance == null || UIManager.Instance.paused || UIManager.Instance.isGameOver) return;
 
         if (!InteractPressed()) return;
+
+        Activate();
+    }
+
+    private void Activate()
+    {
+        if (used) return;
+        if (UIManager.Instance == null || UIManager.Instance.paused || UIManager.Instance.isGameOver) return;
 
         used = true;
         if (promptObject != null) promptObject.SetActive(false);
 
         if (playerMovement != null) playerMovement.SetMovementLocked(true);
 
-        UIManager.Instance.RestartLevel();
+        UIManager.Instance.GoToNextSceneWithLoading();
     }
 
     private bool InteractPressed()

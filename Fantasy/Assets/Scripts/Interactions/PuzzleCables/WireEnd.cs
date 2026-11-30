@@ -26,6 +26,11 @@ public class WireEnd : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
 
     [SerializeField] private GameObject particleSystem;
 
+    [Header("Audio")]
+    [SerializeField] private string connectSoundName = "WireConnect";
+    [SerializeField, Range(0f, 1f)] private float connectSoundVolume = 1f;
+    [SerializeField] private bool randomPitch = true;
+
     public bool IsConnected { get; private set; }
 
     private void Awake()
@@ -149,7 +154,17 @@ public class WireEnd : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragH
             ResetPosition();
         }
 
+        if (overTarget)
+            PlayConnectSound();
+
         puzzle.NotifyChanged();
+    }
+
+    private void PlayConnectSound()
+    {
+        if (string.IsNullOrEmpty(connectSoundName) || SoundManager.Instance == null) return;
+
+        SoundManager.Instance.PlaySFX(connectSoundName, connectSoundVolume, randomPitch);
     }
 
     public void ResetPosition()

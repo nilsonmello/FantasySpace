@@ -20,6 +20,8 @@ public class HeadSpriteFacing : MonoBehaviour
 
     public float TrembleOffsetDegrees { get; private set; }
 
+    public event System.Action OnTrembleStarted;
+
     private void Reset()
     {
         headMovement = GetComponentInParent<HeadStateMovement>();
@@ -55,6 +57,7 @@ public class HeadSpriteFacing : MonoBehaviour
                 return 0f;
 
             trembleEndTime = Time.time + trembleDuration;
+            OnTrembleStarted?.Invoke();
         }
 
         if (Time.time >= trembleEndTime)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SoundManager : Singleton<SoundManager>
@@ -22,6 +23,11 @@ public class SoundManager : Singleton<SoundManager>
     public SoundClip[] UIClips;
     private AudioClip currentClip_SFX;
     private AudioClip currentClip_LoopingSFX;
+    private float loopingVolume = 1f;
+
+    // Loops independentes: um AudioSource por nome, criado sob demanda
+    private readonly Dictionary<string, AudioSource> activeLoops = new Dictionary<string, AudioSource>();
+    private readonly Stack<AudioSource> freeLoopSources = new Stack<AudioSource>();
 
     [Header("SFX Randomization")]
     [Range(0.1f, 2.0f)] public float minPitch = 0.9f;
@@ -189,7 +195,7 @@ public class SoundManager : Singleton<SoundManager>
         sfxSource.Stop();
     }
 
-    public void PlayLoopingSFX(string name)
+    public void PlayLoopingSFX(string name, float volume = 1f)
     {
         SoundClip s = FindClip(SFXClips, name);
         if (s == null)
@@ -197,6 +203,8 @@ public class SoundManager : Singleton<SoundManager>
             WarnMissing("SFX em loop", name);
             return;
         }
+
+        SetLoopingVolume(volume);
 
         if (loopingSfxSource.clip == s.audio && loopingSfxSource.isPlaying)
         {
@@ -208,9 +216,93 @@ public class SoundManager : Singleton<SoundManager>
         loopingSfxSource.Play();
     }
 
+    public void SetLoopingVolume(float volume)
+    {
+        loopingVolume = Mathf.Clamp01(volume);
+        loopingSfxSource.volume = loopingVolume;
+    }
+
     public void StopLoopingSFX()
     {
         loopingSfxSource.Stop();
+    }
+
+    // ---------- Loops independentes (um canal por nome) ----------
+    // Ao contrário do PlayLoopingSFX, que usa um único source compartilhado, cada nome toca no seu
+    // próprio canal, com volume próprio, e vários loops podem tocar ao mesmo tempo.
+
+    public void PlayLoop(string name, float volume = 1f)
+    {
+        SoundClip s = FindClip(SFXClips, name);
+        if (s == null)
+        {
+            WarnMissing("SFX em loop", name);
+            return;
+        }
+
+        if (!activeLoops.TryGetValue(name, out AudioSource source))
+        {
+            source = freeLoopSources.Count > 0 ? freeLoopSources.Pop() : CreateLoopSource();
+            activeLoops[name] = source;
+        }
+
+        source.volume = Mathf.Clamp01(volume);
+
+        if (source.clip == s.audio && source.isPlaying) return;
+
+        source.clip = s.audio;
+        source.Play();
+    }
+
+    public void SetLoopVolume(string name, float volume)
+    {
+        if (activeLoops.TryGetValue(name, out AudioSource source))
+            source.volume = Mathf.Clamp01(volume);
+    }
+
+    public void StopLoop(string name)
+    {
+        if (!activeLoops.TryGetValue(name, out AudioSource source)) return;
+
+        ReleaseLoopSource(source);
+        activeLoops.Remove(name);
+    }
+
+    public bool IsLoopPlaying(string name)
+    {
+        return activeLoops.TryGetValue(name, out AudioSource source) && source.isPlaying;
+    }
+
+    private void StopAllLoops()
+    {
+        foreach (var pair in activeLoops)
+            ReleaseLoopSource(pair.Value);
+
+        activeLoops.Clear();
+    }
+
+    private void ReleaseLoopSource(AudioSource source)
+    {
+        source.Stop();
+        source.clip = null;
+        freeLoopSources.Push(source);
+    }
+
+    private AudioSource CreateLoopSource()
+    {
+        var go = new GameObject("LoopChannel");
+        go.transform.SetParent(transform, false);
+
+        AudioSource source = go.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = true;
+        source.spatialBlend = 0f;
+
+        // Mesma saída do mixer dos outros SFX, para o slider de volume valer também aqui
+        AudioSource template = loopingSfxSource != null ? loopingSfxSource : sfxSource;
+        if (template != null) source.outputAudioMixerGroup = template.outputAudioMixerGroup;
+
+        return source;
     }
 
     public void StopAllSounds()
@@ -218,6 +310,7 @@ public class SoundManager : Singleton<SoundManager>
         StopMusic();
         StopSFX();
         StopLoopingSFX();
+        StopAllLoops();
     }
 
     public void PauseAllSounds()
@@ -263,13 +356,13 @@ public class SoundManager : Singleton<SoundManager>
             float v = Mathf.Lerp(startVol, targetVol, timer / duration);
 
             sfxSource.volume = v;
-            loopingSfxSource.volume = v;
+            loopingSfxSource.volume = v * loopingVolume;
 
             yield return null;
         }
 
         sfxSource.volume = targetVol;
-        loopingSfxSource.volume = targetVol;
+        loopingSfxSource.volume = targetVol * loopingVolume;
 
         if (isPausing)
         {

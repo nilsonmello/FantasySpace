@@ -16,6 +16,11 @@ public class WirePuzzle : MonoBehaviour
     [Header("complete")]
     [SerializeField] private float completeDelay = 2f;
 
+    [Header("audio")]
+    [SerializeField] private string completeSoundName = "WirePuzzleComplete";
+    [SerializeField, Range(0f, 1f)] private float completeSoundVolume = 1f;
+    [SerializeField, Min(0f)] private float completeSoundDelay = 0.35f;
+
     [Header("events")]
     [SerializeField] private UnityEvent onAllConnected;
     [SerializeField] private UnityEvent onCompleted;
@@ -135,9 +140,22 @@ public class WirePuzzle : MonoBehaviour
         if (completed || ConnectedCount < wires.Length) return;
 
         completed = true;
+
+        StartCoroutine(PlayCompleteSound());
+
         onAllConnected.Invoke();
 
         completeRoutine = StartCoroutine(CompleteAfterDelay());
+    }
+
+    private IEnumerator PlayCompleteSound()
+    {
+        if (completeSoundDelay > 0f)
+            yield return new WaitForSecondsRealtime(completeSoundDelay);
+
+        if (string.IsNullOrEmpty(completeSoundName) || SoundManager.Instance == null) yield break;
+
+        SoundManager.Instance.PlaySFX(completeSoundName, completeSoundVolume);
     }
 
     private IEnumerator CompleteAfterDelay()

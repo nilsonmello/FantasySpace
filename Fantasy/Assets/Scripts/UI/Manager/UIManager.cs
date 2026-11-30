@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using System;
+using System.Collections;
 
 public class UIManager : Singleton<UIManager>
 {
@@ -37,6 +38,13 @@ public class UIManager : Singleton<UIManager>
     public float gameOverFadeDuration = 0.25f;
     public bool isGameOver { get; private set; }
 
+    [Header("Loading Screen")]
+    public GameObject loadingScreen;
+    public float loadingDuration = 2f;
+    public int firstLevelBuildIndex = 1;
+    public bool isLoadingNextScene { get; private set; }
+    private LoadingScreenController loadingController;
+
     [Header("Controllers")]
     public PausePanelController pausePanelController;
     public ConfigPanelController configPanelController;
@@ -68,6 +76,8 @@ public class UIManager : Singleton<UIManager>
         ToggleCanvas(mainCanvas, true);
         ToggleCanvas(pauseCanvas, false);
         ToggleCanvas(gameOverCanvas, false);
+        if (loadingScreen != null) loadingController = loadingScreen.GetComponent<LoadingScreenController>();
+        HideLoading();
         TurOffPanels();
 
         if (inputActions != null)
@@ -198,7 +208,7 @@ public class UIManager : Singleton<UIManager>
 
     private void OnPausePerformed(InputAction.CallbackContext ctx)
     {
-        if (mainCanvas.gameObject.activeInHierarchy || isGameOver) return;
+        if (mainCanvas.gameObject.activeInHierarchy || isGameOver || isLoadingNextScene) return;
         SetPause(!paused);
     }
 
@@ -257,10 +267,20 @@ public class UIManager : Singleton<UIManager>
 
     public void StartGame()
     {
+        if (isLoadingNextScene) return;
+        isLoadingNextScene = true;
+
+        PlayWithLoading(0, StartGameAfterLoading, hideMenu: true);
+    }
+
+    private void StartGameAfterLoading()
+    {
         if (introCutscene == null)
         {
             TransitionManager.Instance.PlaySceneTransition(() =>
             {
+                HideLoading();
+
                 lastSelectedMainMenu = null;
                 introRunning = false;
                 ToggleCanvas(mainCanvas, false);
@@ -268,6 +288,8 @@ public class UIManager : Singleton<UIManager>
                 SoundManager.Instance.StopAllSounds();
 
                 SceneLoader.instance.LoadGame();
+
+                isLoadingNextScene = false;
             });
             return;
         }
@@ -275,6 +297,8 @@ public class UIManager : Singleton<UIManager>
         TransitionManager.Instance.PlayPanelTransitionAsync(
             onReady =>
             {
+                HideLoading();
+
                 introRunning = true;
 
                 lastSelectedMainMenu = null;
@@ -282,6 +306,8 @@ public class UIManager : Singleton<UIManager>
                 SceneLoader.instance.LoadGame();
                 SoundManager.Instance.StopAllSounds();
                 CutsceneVideoManager.Instance.PlayImmediateAsync(introCutscene, onReady, OnCutsceneFinished);
+
+                isLoadingNextScene = false;
             },
             CutsceneVideoManager.Instance.cutsceneTransitionDuration,
             3f
@@ -330,6 +356,58 @@ public class UIManager : Singleton<UIManager>
             ToggleCanvas(mainCanvas, false);
             SceneLoader.instance.ReloadCurrent();
         });
+    }
+
+    public void GoToNextSceneWithLoading()
+    {
+        if (isLoadingNextScene || isGameOver) return;
+        isLoadingNextScene = true;
+
+        int nextLevelIndex = SceneManager.GetActiveScene().buildIndex + 1 - firstLevelBuildIndex;
+
+        PlayWithLoading(nextLevelIndex, () =>
+        {
+            TransitionManager.Instance.PlaySceneTransition(() =>
+            {
+                HideLoading();
+
+                SoundManager.Instance.StopAllSounds();
+                SceneLoader.instance.LoadNext();
+
+                isLoadingNextScene = false;
+            });
+        });
+    }
+
+    private void PlayWithLoading(int levelIndex, Action afterLoading, bool hideMenu = false)
+    {
+        TransitionManager.Instance.PlayPanelTransition(() =>
+        {
+            if (hideMenu) ToggleCanvas(mainCanvas, false);
+
+            ShowLoading(levelIndex);
+            StartCoroutine(LoadingRoutine(afterLoading));
+        });
+    }
+
+    private void ShowLoading(int levelIndex)
+    {
+        if (loadingController != null) loadingController.Show(levelIndex);
+        else if (loadingScreen != null) loadingScreen.SetActive(true);
+    }
+
+    private IEnumerator LoadingRoutine(Action afterLoading)
+    {
+        float fadeOutTime = TransitionManager.Instance.panelTransitionDuration * 0.5f;
+        yield return new WaitForSecondsRealtime(fadeOutTime + loadingDuration);
+
+        afterLoading?.Invoke();
+    }
+
+    private void HideLoading()
+    {
+        if (loadingController != null) loadingController.Hide();
+        else if (loadingScreen != null) loadingScreen.SetActive(false);
     }
 
     public void ShowMainMenu()

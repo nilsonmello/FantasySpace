@@ -31,16 +31,11 @@ public class BodyChainController : MonoBehaviour
     );
 
     [Header("Sorting Order")]
-    [Tooltip("Se ligado, este script define a ordem da cabeça e dos segmentos, e fornece a ordem de dentes e pernas.")]
     [SerializeField] private bool controlSortingOrder = true;
-    [Tooltip("SpriteRenderer do sprite da cabeça (o objeto com HeadSpriteFacing).")]
     [SerializeField] private SpriteRenderer headRenderer;
     [SerializeField] private int headSortingOrder = 100;
-    [Tooltip("Quantas ordens abaixo da cabeça ficam os dentes.")]
     [SerializeField] private int mandibleOrderOffset = 1;
-    [Tooltip("Quantas ordens abaixo da cabeça fica o primeiro segmento. Cada segmento seguinte fica 1 abaixo do anterior.")]
     [SerializeField] private int firstSegmentOrderOffset = 1;
-    [Tooltip("Quantas ordens abaixo do último segmento ficam as coxas das pernas. As canelas ficam 1 abaixo das coxas.")]
     [SerializeField] private int legsOrderGap = 1;
 
     [Header("Compression")]
@@ -74,7 +69,23 @@ public class BodyChainController : MonoBehaviour
         ? segmentPositions[0]
         : (Vector2)transform.position;
 
-    // ---------- Sorting order (lido por MandibleController e LegSpriteSkin) ----------
+    public int SegmentCount => segments != null ? segments.Length : 0;
+
+    public int GetSegmentIndex(Transform t)
+    {
+        if (segments == null) return -1;
+
+        for (Transform current = t; current != null; current = current.parent)
+        {
+            for (int i = 0; i < segments.Length; i++)
+            {
+                if (segments[i] == current)
+                    return i;
+            }
+        }
+
+        return -1;
+    }
 
     public bool ControlsSortingOrder => controlSortingOrder;
     public int HeadSortingOrder => headSortingOrder;
@@ -115,15 +126,14 @@ public class BodyChainController : MonoBehaviour
             return;
 
         if (headRenderer != null)
+        {
             headRenderer.sortingOrder = headSortingOrder;
-        else
-            Debug.LogWarning($"{name}: headRenderer não atribuído, a ordem da cabeça não foi aplicada", this);
+        }
+
 
         for (int i = 0; i < segments.Length; i++)
             SetSortingOrder(segments[i], GetSegmentSortingOrder(i));
     }
-
-    // ------------------------------------------------------------------------------
 
     private void Awake()
     {
@@ -132,7 +142,6 @@ public class BodyChainController : MonoBehaviour
 
         if (segments == null || segments.Length == 0)
         {
-            Debug.LogError($"{name}: nenhum segmento disponível", this);
             enabled = false;
             return;
         }

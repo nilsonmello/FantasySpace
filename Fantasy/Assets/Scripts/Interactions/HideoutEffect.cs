@@ -99,6 +99,17 @@ public class HideoutEffects : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float glitchSoundVolume = 1f;
     [SerializeField, Range(0f, 1f)] private float heartbeatSoundVolume = 1f;
 
+    [Header("Hideout Audio")]
+    [SerializeField] private string breathingSoundName = "HideoutBreathing";
+    [SerializeField] private string whisperSoundName = "HideoutWhispers";
+    [SerializeField] private string finalEyeSoundName = "HideoutFinalEye";
+    [SerializeField, Range(0f, 1f)] private float breathingVolume = 0.6f;
+    [Tooltip("Volume dos sussurros ao entrar no esconderijo (tela ainda limpa).")]
+    [SerializeField, Range(0f, 1f)] private float whisperMinVolume = 0f;
+    [Tooltip("Volume dos sussurros com a tela totalmente coberta. Entre os dois, o volume acompanha a curva da vinheta.")]
+    [SerializeField, Range(0f, 1f)] private float whisperMaxVolume = 1f;
+    [SerializeField, Range(0f, 1f)] private float finalEyeSoundVolume = 1f;
+
     [Header("Door & Camera")]
     [SerializeField] private HideoutDoorOverlay doorOverlay;
     [SerializeField] private HideoutCameraFX cameraFx;
@@ -116,6 +127,7 @@ public class HideoutEffects : MonoBehaviour
     private float progress;
     private bool active;
     private bool backgroundPlaying;
+    private bool hideoutLoopsPlaying;
 
     private Coroutine spawner;
     private Coroutine fade;
@@ -370,6 +382,7 @@ public class HideoutEffects : MonoBehaviour
     {
         active = false;
         StopBackgroundSound();
+        StopHideoutLoops();
     }
 
     private void ResolveExtras()
@@ -408,6 +421,9 @@ public class HideoutEffects : MonoBehaviour
         if (doorOverlay != null) doorOverlay.HideImmediate();
         if (cameraFx != null) cameraFx.StopImmediate();
         if (uiShift != null) uiShift.HideImmediate();
+
+        // Game over ou dano: respiração e sussurros param na hora
+        StopHideoutLoops();
     }
 
     private float GetAspect()
@@ -524,6 +540,8 @@ public class HideoutEffects : MonoBehaviour
         if (doorOverlay != null) doorOverlay.Show();
         if (cameraFx != null) cameraFx.Begin(origin);
         if (uiShift != null) uiShift.Show();
+
+        StartHideoutLoops();
     }
 
     public void SetProgress(float value)
@@ -532,6 +550,7 @@ public class HideoutEffects : MonoBehaviour
 
         progress = Mathf.Clamp01(value);
         black.Render(vignetteCurve.Evaluate(progress));
+        UpdateWhisperVolume();
 
         if (cameraFx != null) cameraFx.SetProgress(progress);
     }
@@ -606,17 +625,17 @@ public class HideoutEffects : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             black.Render(Mathf.Lerp(start, 0f, elapsed / fadeOutTime));
+            SetLoopFade(1f - Mathf.Clamp01(elapsed / fadeOutTime));
             yield return null;
         }
 
         black.Render(0f);
+        StopHideoutLoops();
         fade = null;
     }
 
     private IEnumerator GameOverSequence(Action onGameOver)
     {
-        StartBackgroundSound();
-
         active = false;
         if (spawner != null) StopCoroutine(spawner);
         spawner = null;
@@ -630,6 +649,7 @@ public class HideoutEffects : MonoBehaviour
         if (eyeSprites != null && eyeSprites.Length > 0)
         {
             gameOverEye = ShowGameOverEye();
+            PlaySound(finalEyeSoundName, finalEyeSoundVolume);
             RectTransform rt = (RectTransform)gameOverEye.transform;
 
             float e = 0f;
@@ -653,12 +673,20 @@ public class HideoutEffects : MonoBehaviour
                 yield return HideGameOverEye();
         }
 
+        // O som de fundo só entra depois que o olho some (ou já, se não houve olho)
+        if (gameOverEye == null)
+            StartBackgroundSound();
+
         if (stopMusicOnGameOver && SoundManager.Instance != null)
             SoundManager.Instance.StopMusicWithFade(musicFadeOutTime);
 
         yield return GlitchBurst();
 
         yield return HideGameOverEye();
+
+        // Com keepEyeDuringGlitch, o olho só some depois do glitch
+        if (!backgroundPlaying)
+            StartBackgroundSound();
 
         yield return RedSequence();
 
@@ -864,6 +892,60 @@ public class HideoutEffects : MonoBehaviour
 
         if (SoundManager.Instance != null)
             SoundManager.Instance.StopLoopingSFX();
+    }
+
+    // Respiração (volume fixo) e sussurros (volume sobe com a tela sendo coberta), cada um em seu canal de loop
+    private void StartHideoutLoops()
+    {
+        if (SoundManager.Instance == null) return;
+
+        if (!string.IsNullOrEmpty(breathingSoundName))
+            SoundManager.Instance.PlayLoop(breathingSoundName, breathingVolume);
+
+        if (!string.IsNullOrEmpty(whisperSoundName))
+            SoundManager.Instance.PlayLoop(whisperSoundName, GetWhisperVolume());
+
+        hideoutLoopsPlaying = true;
+    }
+
+    private void StopHideoutLoops()
+    {
+        if (!hideoutLoopsPlaying) return;
+
+        hideoutLoopsPlaying = false;
+
+        if (SoundManager.Instance == null) return;
+
+        if (!string.IsNullOrEmpty(breathingSoundName))
+            SoundManager.Instance.StopLoop(breathingSoundName);
+
+        if (!string.IsNullOrEmpty(whisperSoundName))
+            SoundManager.Instance.StopLoop(whisperSoundName);
+    }
+
+    private float GetWhisperVolume()
+    {
+        float coverage = Mathf.Clamp01(vignetteCurve.Evaluate(progress));
+        return Mathf.Lerp(whisperMinVolume, whisperMaxVolume, coverage);
+    }
+
+    private void UpdateWhisperVolume()
+    {
+        if (!hideoutLoopsPlaying || string.IsNullOrEmpty(whisperSoundName) || SoundManager.Instance == null) return;
+
+        SoundManager.Instance.SetLoopVolume(whisperSoundName, GetWhisperVolume());
+    }
+
+    // Abaixa os dois loops junto com o fade da tela ao sair do esconderijo (1 = volume normal, 0 = mudo)
+    private void SetLoopFade(float k)
+    {
+        if (!hideoutLoopsPlaying || SoundManager.Instance == null) return;
+
+        if (!string.IsNullOrEmpty(breathingSoundName))
+            SoundManager.Instance.SetLoopVolume(breathingSoundName, breathingVolume * k);
+
+        if (!string.IsNullOrEmpty(whisperSoundName))
+            SoundManager.Instance.SetLoopVolume(whisperSoundName, GetWhisperVolume() * k);
     }
 
     private static float Beat(float p)
