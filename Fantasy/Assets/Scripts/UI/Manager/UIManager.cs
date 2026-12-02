@@ -270,42 +270,29 @@ public class UIManager : Singleton<UIManager>
         if (isLoadingNextScene) return;
         isLoadingNextScene = true;
 
-        PlayWithLoading(0, StartGameAfterLoading, hideMenu: true);
-    }
+        bool hasIntro = introCutscene != null
+                     && introCutscene.clips != null
+                     && introCutscene.clips.Length > 0;
 
-    private void StartGameAfterLoading()
-    {
-        if (introCutscene == null)
+        if (!hasIntro)
         {
-            TransitionManager.Instance.PlaySceneTransition(() =>
-            {
-                HideLoading();
-
-                lastSelectedMainMenu = null;
-                introRunning = false;
-                ToggleCanvas(mainCanvas, false);
-
-                SoundManager.Instance.StopAllSounds();
-
-                SceneLoader.instance.LoadGame();
-
-                isLoadingNextScene = false;
-            });
+            PlayWithLoading(0, StartGameAfterLoading, hideMenu: true);
             return;
         }
 
+        PlayIntroThenLoading();
+    }
+
+    private void PlayIntroThenLoading()
+    {
         TransitionManager.Instance.PlayPanelTransitionAsync(
             onReady =>
             {
-                HideLoading();
-
-                introRunning = true;
-
                 lastSelectedMainMenu = null;
                 ToggleCanvas(mainCanvas, false);
-                SceneLoader.instance.LoadGame();
+
                 SoundManager.Instance.StopAllSounds();
-                CutsceneVideoManager.Instance.PlayImmediateAsync(introCutscene, onReady, OnCutsceneFinished);
+                CutsceneVideoManager.Instance.PlayImmediateAsync(introCutscene, onReady, OnIntroCutsceneFinished);
 
                 isLoadingNextScene = false;
             },
@@ -314,12 +301,30 @@ public class UIManager : Singleton<UIManager>
         );
     }
 
-    private void OnCutsceneFinished()
+    private void OnIntroCutsceneFinished()
     {
-        introRunning = false;
-        SoundManager.Instance.PlayMusic(gameMusic);
+        isLoadingNextScene = true;
 
-        onCutsceneFinished?.Invoke();
+        float revealTime = CutsceneVideoManager.Instance.cutsceneTransitionDuration * 0.5f;
+        BeginLoading(0, StartGameAfterLoading, false, revealTime);
+    }
+
+    private void StartGameAfterLoading()
+    {
+        TransitionManager.Instance.PlaySceneTransition(() =>
+        {
+            HideLoading();
+
+            lastSelectedMainMenu = null;
+            introRunning = false;
+            ToggleCanvas(mainCanvas, false);
+
+            SoundManager.Instance.StopAllSounds();
+
+            SceneLoader.instance.LoadGame();
+
+            isLoadingNextScene = false;
+        });
     }
 
     public void ShowGameOver()
@@ -381,13 +386,20 @@ public class UIManager : Singleton<UIManager>
 
     private void PlayWithLoading(int levelIndex, Action afterLoading, bool hideMenu = false)
     {
+        float revealTime = TransitionManager.Instance.panelTransitionDuration * 0.5f;
+
         TransitionManager.Instance.PlayPanelTransition(() =>
         {
-            if (hideMenu) ToggleCanvas(mainCanvas, false);
-
-            ShowLoading(levelIndex);
-            StartCoroutine(LoadingRoutine(afterLoading));
+            BeginLoading(levelIndex, afterLoading, hideMenu, revealTime);
         });
+    }
+
+    private void BeginLoading(int levelIndex, Action afterLoading, bool hideMenu, float revealTime)
+    {
+        if (hideMenu) ToggleCanvas(mainCanvas, false);
+
+        ShowLoading(levelIndex);
+        StartCoroutine(LoadingRoutine(afterLoading, revealTime));
     }
 
     private void ShowLoading(int levelIndex)
@@ -396,10 +408,9 @@ public class UIManager : Singleton<UIManager>
         else if (loadingScreen != null) loadingScreen.SetActive(true);
     }
 
-    private IEnumerator LoadingRoutine(Action afterLoading)
+    private IEnumerator LoadingRoutine(Action afterLoading, float revealTime)
     {
-        float fadeOutTime = TransitionManager.Instance.panelTransitionDuration * 0.5f;
-        yield return new WaitForSecondsRealtime(fadeOutTime + loadingDuration);
+        yield return new WaitForSecondsRealtime(revealTime + loadingDuration);
 
         afterLoading?.Invoke();
     }

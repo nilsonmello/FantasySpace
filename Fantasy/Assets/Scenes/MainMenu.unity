@@ -663,6 +663,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 131044102376488151, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 858609011579762468, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_TargetTexture
+      value: 
+      objectReference: {fileID: 8400000, guid: 9b1524914a8ab2747903532999b8ca98, type: 2}
     - target: {fileID: 2063389511922245364, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -683,6 +691,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3067182659736789543, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: warmupClip
+      value: 
+      objectReference: {fileID: 32900000, guid: dd2859257a71372499acaa7f24384dac, type: 3}
+    - target: {fileID: 3067182659736789543, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: videoDisplay
+      value: 
+      objectReference: {fileID: 1356576838}
     - target: {fileID: 3438332134021968318, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
       propertyPath: m_Name
       value: UIManager
@@ -779,6 +795,30 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6014105948114040854, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 1858.6917
+      objectReference: {fileID: 0}
+    - target: {fileID: 6014105948114040854, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 1029.8384
+      objectReference: {fileID: 0}
+    - target: {fileID: 6014105948114040854, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 2.7867
+      objectReference: {fileID: 0}
+    - target: {fileID: 6014105948114040854, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -2.7868
+      objectReference: {fileID: 0}
+    - target: {fileID: 6241831301729195603, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: introCutscene
+      value: 
+      objectReference: {fileID: 11400000, guid: 7ec605b7b3f054e458e0c52f132d3c70, type: 2}
+    - target: {fileID: 6853061179398127371, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7807499209986155991, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -788,6 +828,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+--- !u!114 &1356576838 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3724843301405488471, guid: ae7f4b1b9d534fc41aae6ceffc06ef99, type: 3}
+  m_PrefabInstance: {fileID: 1337169224}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
 --- !u!1 &1794095224
 GameObject:
   m_ObjectHideFlags: 0

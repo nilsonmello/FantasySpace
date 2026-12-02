@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ea60633d169d044080c65a9fac8fb0e, type: 3}
   m_Name: New Cutscene
   m_EditorClassIdentifier: Assembly-CSharp::CutsceneData
-  clips: []
+  clips:
+  - {fileID: 32900000, guid: c10e27168e5dd454d90574c6508bba0d, type: 3}
   skipUnlockDelay: 3

@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using UnityEngine.Video;
 
 public class CutsceneVideoManager : MonoBehaviour
@@ -18,6 +20,13 @@ public class CutsceneVideoManager : MonoBehaviour
 
     [Header("Warm-up")]
     public VideoClip warmupClip;
+
+    [Header("Render")]
+    public RawImage videoDisplay;
+    public int renderWidth = 1920;
+    public int renderHeight = 1080;
+
+    private RenderTexture runtimeTexture;
 
     private InputSystem_Actions inputActions;
     private InputAction skipAction;
@@ -43,6 +52,11 @@ public class CutsceneVideoManager : MonoBehaviour
 
         Instance = this;
 
+        if (videoPlayer != null)
+            videoPlayer.errorReceived += (vp, msg) => Debug.LogError($"CutsceneVideoManager: erro no VideoPlayer: {msg}");
+
+        EnsureRenderTexture();
+
         inputActions = new InputSystem_Actions();
     }
 
@@ -56,6 +70,43 @@ public class CutsceneVideoManager : MonoBehaviour
     // {
     //     skipAction?.Disable();
     // }
+
+    private void EnsureRenderTexture()
+    {
+        if (videoPlayer == null)
+        {
+            Debug.LogError("videoPlayer não ta ligado no inspettor");
+            return;
+        }
+
+        if (videoDisplay == null && cutsceneCanvas != null)
+            videoDisplay = cutsceneCanvas.GetComponentInChildren<RawImage>(true);
+
+        if (videoDisplay == null)
+        {
+            Debug.LogError("nenhum rawimage encontrado");
+            return;
+        }
+
+        if (videoPlayer.targetTexture == null)
+        {
+            runtimeTexture = new RenderTexture(renderWidth, renderHeight, 0, RenderTextureFormat.ARGB32);
+            runtimeTexture.name = "CutsceneRT (runtime)";
+            videoPlayer.targetTexture = runtimeTexture;
+        }
+
+        videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+
+        var allImages = new List<RawImage>();
+        if (cutsceneCanvas != null) allImages.AddRange(cutsceneCanvas.GetComponentsInChildren<RawImage>(true));
+        if (!allImages.Contains(videoDisplay)) allImages.Add(videoDisplay);
+
+        foreach (var img in allImages)
+        {
+            img.texture = videoPlayer.targetTexture;
+            img.color = Color.white;
+        }
+    }
 
     private void Start()
     {
