@@ -17,6 +17,7 @@ public class DirectionRadarIndicator : MonoBehaviour
     [Header("Auto-find")]
     [SerializeField] private string playerTag = "Player";
     [SerializeField] private string targetTag = "Centipide";
+    [SerializeField, Min(0.05f)] private float searchInterval = 0.25f;
 
     [Header("Points")]
     [SerializeField] private RectTransform playerDot;
@@ -40,6 +41,7 @@ public class DirectionRadarIndicator : MonoBehaviour
     [Header("DirectionOnly")]
     [SerializeField] private float fixedRadius = 40f;
     [SerializeField] private float smoothSpeed = 10f;
+    [SerializeField] private bool useUnscaledTime = true;
 
     [Header("Direction")]
     [SerializeField] private WorldPlane worldPlane = WorldPlane.XY;
@@ -53,13 +55,14 @@ public class DirectionRadarIndicator : MonoBehaviour
 
     private Vector2 currentOffset;
     private Vector2 lastDir = Vector2.up;
+    private float nextSearchTime;
 
     private bool SyncWithMinimap => minimapCamera != null && minimapDisplay != null;
 
     private void Awake()
     {
         if (!SyncWithMinimap)
-            Debug.LogWarning($"{name}: camera or display out", this);
+            Debug.LogWarning($"{name}: coloca a camera do minimap", this);
     }
 
     private void Start()
@@ -70,13 +73,20 @@ public class DirectionRadarIndicator : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (player == null) FindPlayer();
-        if (target == null) FindTarget();
+        SearchReferences();
 
-        if (player == null || target == null || targetDot == null || !SyncWithMinimap) return;
+        if (!SyncWithMinimap || player == null) return;
 
         if (playerDot != null)
             SyncPlayerDot();
+
+        if (targetDot == null) return;
+
+        if (target == null)
+        {
+            if (targetDot.gameObject.activeSelf) targetDot.gameObject.SetActive(false);
+            return;
+        }
 
         Vector3 delta = target.position - player.position;
         float distance = PlanarDistance(delta);
@@ -95,6 +105,17 @@ public class DirectionRadarIndicator : MonoBehaviour
             UpdateDirectionOnly(delta);
     }
 
+    private void SearchReferences()
+    {
+        if (IsUsable(player) && IsUsable(target)) return;
+        if (Time.unscaledTime < nextSearchTime) return;
+
+        nextSearchTime = Time.unscaledTime + searchInterval;
+
+        if (!IsUsable(player)) FindPlayer();
+        if (!IsUsable(target)) FindTarget();
+    }
+
     private void UpdateFullPosition(Vector3 delta, float distance)
     {
         Vector3 worldPos = target.position;
@@ -106,7 +127,9 @@ public class DirectionRadarIndicator : MonoBehaviour
         }
 
         Vector3 vp = minimapCamera.WorldToViewportPoint(worldPos);
-        bool inside = vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f && vp.z > 0f;
+
+        bool inFront = minimapCamera.orthographic || vp.z > 0f;
+        bool inside = inFront && vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f;
 
         if (!inside && !clampTargetToEdge)
         {
@@ -136,7 +159,8 @@ public class DirectionRadarIndicator : MonoBehaviour
 
         Vector2 desiredOffset = lastDir * fixedRadius;
 
-        float k = 1f - Mathf.Exp(-smoothSpeed * Time.deltaTime);
+        float dt = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        float k = 1f - Mathf.Exp(-smoothSpeed * dt);
         currentOffset = Vector2.Lerp(currentOffset, desiredOffset, k);
 
         Vector2 center = playerDot != null ? playerDot.anchoredPosition : Vector2.zero;
@@ -208,6 +232,11 @@ public class DirectionRadarIndicator : MonoBehaviour
         currentOffset = Vector2.zero;
     }
 
+    private static bool IsUsable(Transform t)
+    {
+        return t != null && t.gameObject.activeInHierarchy;
+    }
+
     private void FindPlayer()
     {
         var go = GameObject.FindGameObjectWithTag(playerTag);
@@ -246,7 +275,7 @@ public class DirectionRadarIndicator : MonoBehaviour
     {
         const int segments = 48;
         bool xz = worldPlane == WorldPlane.XZ;
-        Vector3 prev = center + (xz ? new Vector3(radius, 0f, 0f) : new Vector3(radius, 0f, 0f));
+        Vector3 prev = center + new Vector3(radius, 0f, 0f);
 
         for (int i = 1; i <= segments; i++)
         {

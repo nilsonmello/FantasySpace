@@ -4,38 +4,58 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class TutorialPromptController : MonoBehaviour
 {
+    [Header("Visual")]
     [SerializeField] private SpriteRenderer spriteRenderer;
-
-    [SerializeField] private CanvasGroup canvasGroup;
 
     [Header("Fade")]
     [SerializeField] private float fadeDuration = 0.5f;
     [SerializeField] private bool fadeOutOnExit = true;
     [SerializeField] private bool triggerOnlyOnce = false;
+    [SerializeField] private bool useUnscaledTime = true;
 
     [Header("Player")]
     [SerializeField] private string playerTag = "Player";
 
     private Coroutine fadeCoroutine;
-    private bool hasTriggered = false;
+    private bool hasTriggered;
+    private int playerCollidersInside;
 
     private void Reset()
     {
         var col = GetComponent<Collider2D>();
         if (col != null) col.isTrigger = true;
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
     private void Awake()
     {
-        var col = GetComponent<Collider2D>();
-        col.isTrigger = true;
+        GetComponent<Collider2D>().isTrigger = true;
+
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (spriteRenderer == null)
+            Debug.LogWarning("[TutorialPromptController] Nenhum SpriteRenderer atribuído.", this);
 
         SetAlpha(0f);
+    }
+
+    private void OnDisable()
+    {
+        // evita ficar preso se o objeto for desativado no meio do fade
+        fadeCoroutine = null;
+        playerCollidersInside = 0;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (!other.CompareTag(playerTag)) return;
+
+        playerCollidersInside++;
+
+        if (playerCollidersInside > 1) return;           // já estava dentro
         if (triggerOnlyOnce && hasTriggered) return;
 
         hasTriggered = true;
@@ -44,14 +64,20 @@ public class TutorialPromptController : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (!fadeOutOnExit) return;
         if (!other.CompareTag(playerTag)) return;
+
+        playerCollidersInside = Mathf.Max(0, playerCollidersInside - 1);
+
+        if (playerCollidersInside > 0) return;           // ainda tem collider dentro
+        if (!fadeOutOnExit) return;
 
         StartFade(0f);
     }
 
     private void StartFade(float targetAlpha)
     {
+        if (!gameObject.activeInHierarchy) return;
+
         if (fadeCoroutine != null)
             StopCoroutine(fadeCoroutine);
 
@@ -65,34 +91,26 @@ public class TutorialPromptController : MonoBehaviour
 
         while (elapsed < fadeDuration)
         {
-            elapsed += Time.deltaTime;
-            float t = elapsed / fadeDuration;
-            SetAlpha(Mathf.Lerp(startAlpha, targetAlpha, t));
+            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            SetAlpha(Mathf.Lerp(startAlpha, targetAlpha, elapsed / fadeDuration));
             yield return null;
         }
 
         SetAlpha(targetAlpha);
+        fadeCoroutine = null;
     }
 
     private void SetAlpha(float alpha)
     {
-        if (spriteRenderer != null)
-        {
-            Color c = spriteRenderer.color;
-            c.a = alpha;
-            spriteRenderer.color = c;
-        }
+        if (spriteRenderer == null) return;
 
-        if (canvasGroup != null)
-        {
-            canvasGroup.alpha = alpha;
-        }
+        Color c = spriteRenderer.color;
+        c.a = alpha;
+        spriteRenderer.color = c;
     }
 
     private float GetAlpha()
     {
-        if (spriteRenderer != null) return spriteRenderer.color.a;
-        if (canvasGroup != null) return canvasGroup.alpha;
-        return 0f;
+        return spriteRenderer != null ? spriteRenderer.color.a : 0f;
     }
 }
