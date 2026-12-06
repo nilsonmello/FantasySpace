@@ -95,6 +95,7 @@ public class HeadStateMovement : MonoBehaviour
     [SerializeField] private bool useBounds = false;
     [SerializeField] private Vector2 boundsCenter = Vector2.zero;
     [SerializeField] private Vector2 boundsSize = new Vector2(10f, 10f);
+    [SerializeField, Min(0f)] private float boundsEdgeMargin = 1f;
 
     [Header("Body Bend")]
     [SerializeField] private bool limitBodyBend = true;
@@ -302,6 +303,18 @@ public class HeadStateMovement : MonoBehaviour
         currentState = newState;
     }
 
+    public void SetBounds(Vector2 center, Vector2 size)
+    {
+        useBounds = true;
+        boundsCenter = center;
+        boundsSize = size;
+    }
+
+    public void ClearBounds()
+    {
+        useBounds = false;
+    }
+
     public void InvestigateSoundAt(Vector2 position, float searchRadius, int sourceId = 0)
     {
         InvestigateAt(position, searchRadius, sourceId, PatrolOrigin.Sound);
@@ -319,6 +332,7 @@ public class HeadStateMovement : MonoBehaviour
 
     private void RedirectInvestigation(Vector2 newCenter, float newSearchRadius, int sourceId, PatrolOrigin origin)
     {
+        newCenter = ConstrainToBounds(newCenter);
         patrolCenter = newCenter;
         effectivePatrolSearchRadius = newSearchRadius;
         patrolOrigin = origin;
@@ -331,6 +345,7 @@ public class HeadStateMovement : MonoBehaviour
 
     private void UpdateInvestigationTarget(Vector2 newCenter, float newSearchRadius)
     {
+        newCenter = ConstrainToBounds(newCenter);
         patrolCenter = newCenter;
         effectivePatrolSearchRadius = newSearchRadius;
         patrolTarget = newCenter;
@@ -372,6 +387,32 @@ public class HeadStateMovement : MonoBehaviour
         point.x = Mathf.Clamp(point.x, boundsCenter.x - boundsSize.x / 2f, boundsCenter.x + boundsSize.x / 2f);
         point.y = Mathf.Clamp(point.y, boundsCenter.y - boundsSize.y / 2f, boundsCenter.y + boundsSize.y / 2f);
         return point;
+    }
+
+    private Vector2 ConstrainToBounds(Vector2 point)
+    {
+        return useBounds ? ClampToBounds(point) : point;
+    }
+
+    private Vector2 SteerAwayFromBounds(Vector2 dir)
+    {
+        if (!useBounds || boundsEdgeMargin <= 0f)
+            return dir;
+
+        Vector2 pos = transform.position;
+        Vector2 half = boundsSize * 0.5f;
+        Vector2 rel = pos - boundsCenter;
+
+        float pushX = Mathf.Clamp01((Mathf.Abs(rel.x) - (half.x - boundsEdgeMargin)) / boundsEdgeMargin);
+        float pushY = Mathf.Clamp01((Mathf.Abs(rel.y) - (half.y - boundsEdgeMargin)) / boundsEdgeMargin);
+
+        if (pushX > 0f && dir.x * rel.x > 0f) dir.x *= 1f - pushX;
+        if (pushY > 0f && dir.y * rel.y > 0f) dir.y *= 1f - pushY;
+
+        if (dir.sqrMagnitude < 0.01f)
+            return ((Vector2)boundsCenter - pos).normalized;
+
+        return dir.normalized;
     }
 
     private bool TryUpdateAlienSignalPatrol()
@@ -418,6 +459,8 @@ public class HeadStateMovement : MonoBehaviour
                 activeInvestigationSourceId = 0;
                 patrolOrigin = PatrolOrigin.PlayerLastSeen;
             }
+
+            patrolCenter = ConstrainToBounds(patrolCenter);
 
             patrolPointsVisited = 0;
             patrolWaiting = false;
@@ -498,6 +541,7 @@ public class HeadStateMovement : MonoBehaviour
         float angle = Mathf.PerlinNoise(t, noiseOffsetX) * 360f * Mathf.Deg2Rad;
 
         Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+        direction = SteerAwayFromBounds(direction);
         direction = ClampDirectionToBend(direction);
 
         currentVelocity = direction * wanderSpeed;
@@ -539,10 +583,10 @@ public class HeadStateMovement : MonoBehaviour
             }
 
             lostSightActive = true;
-            lostSightPos = lastKnownPlayerPos;
+            lostSightPos = ConstrainToBounds(lastKnownPlayerPos);
         }
 
-        Vector2 toTarget = lastKnownPlayerPos - (Vector2)transform.position;
+        Vector2 toTarget = ConstrainToBounds(lastKnownPlayerPos) - (Vector2)transform.position;
         float dist = toTarget.magnitude;
 
         if (dist > chaseStopDistance)
@@ -632,7 +676,7 @@ public class HeadStateMovement : MonoBehaviour
     private Vector2 PickNewPatrolPoint()
     {
         Vector2 offset = UnityEngine.Random.insideUnitCircle * effectivePatrolSearchRadius;
-        return patrolCenter + offset;
+        return ConstrainToBounds(patrolCenter + offset);
     }
 
     private void UpdateHide()

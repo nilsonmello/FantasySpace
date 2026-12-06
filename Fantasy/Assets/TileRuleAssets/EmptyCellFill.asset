@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: EmptyCellFill
   m_EditorClassIdentifier: Assembly-CSharp::EmptyCellFill
   layer: 2
-  fillChance: 1
-  padding: 3
+  fillChance: 0
+  padding: 0
   useRandomSeed: 1
   seed: 12345
   options:

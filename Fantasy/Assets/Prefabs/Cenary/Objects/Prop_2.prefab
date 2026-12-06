@@ -272,7 +272,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2144281777507457724, guid: 03bfd8957ca2d50449ea8e277f18e424, type: 3}
+  m_Sprite: {fileID: 1671992022541223672, guid: 7c50b3460633ebd41baa14033f76a911, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -341,7 +341,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.125, y: 1.9375}
+    oldSize: {x: 0.90625, y: 1.90625}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -407,6 +407,8 @@ MonoBehaviour:
   exitCooldown: 3
   enterSoundName: HideoutEnter
   exitSoundName: HideoutExit
+  blockedSoundName: HideoutBlocked
+  blockedSoundInterval: 0.4
   soundVolume: 1
   effects: {fileID: 0}
   cameraPoint: {fileID: 4623759623300334361}
@@ -447,8 +449,8 @@ MonoBehaviour:
   m_ShadowMesh:
     m_Mesh: {fileID: 0}
     m_LocalBounds:
-      m_Center: {x: -0.0045700073, y: 0.00048828125, z: 0}
-      m_Extent: {x: 0.53658295, y: 0.97180176, z: 0}
+      m_Center: {x: 0, y: 0, z: 0}
+      m_Extent: {x: 0.453125, y: 0.953125, z: 0}
     m_EdgeProcessing: 1
     m_TrimEdge: 0
     m_FlipX: 0
@@ -458,7 +460,7 @@ MonoBehaviour:
   m_PreviousTrimEdge: 0
   m_PreviousEdgeProcessing: 1
   m_PreviousShadowCastingSource: 2
-  m_PreviousShadowShape2DSource: {fileID: 5720281911877915904}
+  m_PreviousShadowShape2DSource: {fileID: 5766004532086351835}
   references:
     version: 2
     RefIds:

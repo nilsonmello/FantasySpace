@@ -58,6 +58,10 @@ public class UIManager : Singleton<UIManager>
     public CutsceneData introCutscene;
     public Action onCutsceneFinished;
 
+    [Header("Skip Intro")]
+    public GameObject skipIntroButton;
+    private bool introPlaying;
+
     [Header("Music")]
     [SerializeField] private string menuMusic = "OST_Menu";
     [SerializeField] private string gameMusic = "OST_Background";
@@ -79,6 +83,13 @@ public class UIManager : Singleton<UIManager>
         if (loadingScreen != null) loadingController = loadingScreen.GetComponent<LoadingScreenController>();
         HideLoading();
         TurOffPanels();
+
+        if (skipIntroButton != null)
+        {
+            var skipButton = skipIntroButton.GetComponent<UnityEngine.UI.Button>();
+            if (skipButton != null) skipButton.onClick.AddListener(SkipIntro);
+            skipIntroButton.SetActive(false);
+        }
 
         if (inputActions != null)
         {
@@ -294,6 +305,9 @@ public class UIManager : Singleton<UIManager>
                 SoundManager.Instance.StopAllSounds();
                 CutsceneVideoManager.Instance.PlayImmediateAsync(introCutscene, onReady, OnIntroCutsceneFinished);
 
+                introPlaying = true;
+                ShowSkipButton();
+
                 isLoadingNextScene = false;
             },
             CutsceneVideoManager.Instance.cutsceneTransitionDuration,
@@ -303,10 +317,44 @@ public class UIManager : Singleton<UIManager>
 
     private void OnIntroCutsceneFinished()
     {
+        if (!introPlaying) return;
+        introPlaying = false;
+        HideSkipButton();
+
         isLoadingNextScene = true;
 
         float revealTime = CutsceneVideoManager.Instance.cutsceneTransitionDuration * 0.5f;
         BeginLoading(0, StartGameAfterLoading, false, revealTime);
+    }
+
+    public void SkipIntro()
+    {
+        if (!introPlaying || isLoadingNextScene || paused) return;
+
+        introPlaying = false;
+        isLoadingNextScene = true;
+        HideSkipButton();
+
+        float revealTime = TransitionManager.Instance.panelTransitionDuration * 0.5f;
+
+        TransitionManager.Instance.PlayPanelTransition(() =>
+        {
+            CutsceneVideoManager.Instance.StopVideo();
+            BeginLoading(0, StartGameAfterLoading, false, revealTime);
+        });
+    }
+
+    private void ShowSkipButton()
+    {
+        if (skipIntroButton == null) return;
+
+        skipIntroButton.SetActive(true);
+        SetFocusToButton(skipIntroButton);
+    }
+
+    private void HideSkipButton()
+    {
+        if (skipIntroButton != null) skipIntroButton.SetActive(false);
     }
 
     private void StartGameAfterLoading()
@@ -359,7 +407,18 @@ public class UIManager : Singleton<UIManager>
             
             ResetPause();
             ToggleCanvas(mainCanvas, false);
-            SceneLoader.instance.ReloadCurrent();
+
+            var levels = FindAnyObjectByType<LevelSpawnController>();
+            if (levels != null)
+            {
+                SoundManager.Instance.StopAllSounds();
+                SoundManager.Instance.PlayMusic(gameMusic);
+                levels.ReloadLevel();
+            }
+            else
+            {
+                SceneLoader.instance.ReloadCurrent();
+            }
         });
     }
 
@@ -368,7 +427,28 @@ public class UIManager : Singleton<UIManager>
         if (isLoadingNextScene || isGameOver) return;
         isLoadingNextScene = true;
 
-        int nextLevelIndex = SceneManager.GetActiveScene().buildIndex + 1 - firstLevelBuildIndex;
+        var levels = FindAnyObjectByType<LevelSpawnController>();
+
+        if (levels == null)
+        {
+            int nextSceneLevelIndex = SceneManager.GetActiveScene().buildIndex + 1 - firstLevelBuildIndex;
+
+            PlayWithLoading(nextSceneLevelIndex, () =>
+            {
+                TransitionManager.Instance.PlaySceneTransition(() =>
+                {
+                    HideLoading();
+
+                    SoundManager.Instance.StopAllSounds();
+                    SceneLoader.instance.LoadNext();
+
+                    isLoadingNextScene = false;
+                });
+            });
+            return;
+        }
+
+        int nextLevelIndex = levels.CurrentLevelIndex + 1;
 
         PlayWithLoading(nextLevelIndex, () =>
         {
@@ -377,7 +457,16 @@ public class UIManager : Singleton<UIManager>
                 HideLoading();
 
                 SoundManager.Instance.StopAllSounds();
-                SceneLoader.instance.LoadNext();
+
+                if (levels.HasNextLevel)
+                {
+                    SoundManager.Instance.PlayMusic(gameMusic);
+                    levels.NextLevel();
+                }
+                else
+                {
+                    SceneLoader.instance.LoadNext();
+                }
 
                 isLoadingNextScene = false;
             });

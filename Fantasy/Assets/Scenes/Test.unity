@@ -6562,7 +6562,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.12156863, g: 0.2, b: 0.25882354, a: 0}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -7422,6 +7422,100 @@ RectTransform:
   m_AnchoredPosition: {x: -365, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &788116635
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 788116637}
+  - component: {fileID: 788116636}
+  m_Layer: 0
+  m_Name: LevelSpawnController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &788116636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 788116635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd16c4d0d5af0314bb36afb10a15ae56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelSpawnController
+  levels:
+  - levelName: Level_1
+    mapPrefabs:
+    - {fileID: 7038741790204956372, guid: 1ceabc9a5bfe97e44801ec544caa4742, type: 3}
+    avoidRepeatingLastMap: 1
+    playerPrefab: {fileID: 8228299723434981340, guid: 7a2f3af8f303ea14084067e492c48fda, type: 3}
+    centipidePrefab: {fileID: 0}
+    getOutPrefab: {fileID: 5093365645699051646, guid: 96c7866cf1f891947aecaab69f52f233, type: 3}
+    playerSpawnTag: PlayerSpawn
+    centipideSpawnTag: CentipideSpawn
+    getOutTag: GetOutPoint
+    limitCentipedeToMap: 1
+    centipedeBoundsPadding: 0
+    useManualCentipedeBounds: 0
+    manualBoundsCenter: {x: 0, y: 0}
+    manualBoundsSize: {x: 20, y: 20}
+  - levelName: Level_2
+    mapPrefabs:
+    - {fileID: 7038741790204956372, guid: c6ee6609bd2cae24ba481c6bb57a7fde, type: 3}
+    avoidRepeatingLastMap: 1
+    playerPrefab: {fileID: 8228299723434981340, guid: 7a2f3af8f303ea14084067e492c48fda, type: 3}
+    centipidePrefab: {fileID: 7790761122210160312, guid: d44a6782d7a8abd478e2a50777fc082b, type: 3}
+    getOutPrefab: {fileID: 5093365645699051646, guid: 96c7866cf1f891947aecaab69f52f233, type: 3}
+    playerSpawnTag: PlayerSpawn
+    centipideSpawnTag: CentipideSpawn
+    getOutTag: GetOutPoint
+    limitCentipedeToMap: 1
+    centipedeBoundsPadding: 0
+    useManualCentipedeBounds: 0
+    manualBoundsCenter: {x: 0, y: 0}
+    manualBoundsSize: {x: 20, y: 20}
+  - levelName: Level_3
+    mapPrefabs:
+    - {fileID: 7038741790204956372, guid: fc3d6655f5086374683ec7272fd2d44a, type: 3}
+    avoidRepeatingLastMap: 1
+    playerPrefab: {fileID: 8228299723434981340, guid: 7a2f3af8f303ea14084067e492c48fda, type: 3}
+    centipidePrefab: {fileID: 7790761122210160312, guid: d44a6782d7a8abd478e2a50777fc082b, type: 3}
+    getOutPrefab: {fileID: 5093365645699051646, guid: 96c7866cf1f891947aecaab69f52f233, type: 3}
+    playerSpawnTag: PlayerSpawn
+    centipideSpawnTag: CentipideSpawn
+    getOutTag: GetOutPoint
+    limitCentipedeToMap: 1
+    centipedeBoundsPadding: 0
+    useManualCentipedeBounds: 0
+    manualBoundsCenter: {x: 0, y: 0}
+    manualBoundsSize: {x: 20, y: 20}
+  startLevelIndex: 0
+  spawnOnStart: 1
+  reuseExistingPlayer: 0
+  playerTag: Player
+--- !u!4 &788116637
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 788116635}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 977.0002, y: 545.2716, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &838182697
 GameObject:
   m_ObjectHideFlags: 0
@@ -9398,7 +9492,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1678764426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9484,7 +9578,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1735585243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10635,8 +10729,9 @@ SceneRoots:
   - {fileID: 184929514}
   - {fileID: 1843989357}
   - {fileID: 1678764427}
-  - {fileID: 2000491205}
   - {fileID: 1735585244}
+  - {fileID: 2000491205}
   - {fileID: 407674144}
   - {fileID: 899150090}
   - {fileID: 54136104}
+  - {fileID: 788116637}

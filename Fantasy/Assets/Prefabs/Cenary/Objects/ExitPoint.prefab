@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 5896703638128089155}
   m_Layer: 0
   m_Name: ExitPoint
-  m_TagString: Untagged
+  m_TagString: GetOutPoint
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -153,6 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GetOutTrigger
   playerTag: Player
+  triggerAutomatically: 0
   interactAction: {fileID: 0}
   promptObject: {fileID: 0}
 --- !u!114 &5896703638128089155
