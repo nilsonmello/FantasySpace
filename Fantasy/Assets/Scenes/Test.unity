@@ -7246,7 +7246,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 0.04
+  m_Intensity: 1
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 1dc533e2f97f665500000000
@@ -7514,6 +7514,21 @@ MonoBehaviour:
     manualBoundsSize: {x: 20, y: 20}
   - levelName: Level_5
     mapPrefabs:
+    - {fileID: 4224330338205466831, guid: 8c06a827b18cece46a622c6c5472a957, type: 3}
+    avoidRepeatingLastMap: 1
+    playerPrefab: {fileID: 8228299723434981340, guid: 7a2f3af8f303ea14084067e492c48fda, type: 3}
+    centipidePrefab: {fileID: 7790761122210160312, guid: d44a6782d7a8abd478e2a50777fc082b, type: 3}
+    getOutPrefab: {fileID: 5093365645699051646, guid: 96c7866cf1f891947aecaab69f52f233, type: 3}
+    playerSpawnTag: PlayerSpawn
+    centipideSpawnTag: CentipideSpawn
+    getOutTag: GetOutPoint
+    limitCentipedeToMap: 1
+    centipedeBoundsPadding: 0
+    useManualCentipedeBounds: 0
+    manualBoundsCenter: {x: 0, y: 0}
+    manualBoundsSize: {x: 20, y: 20}
+  - levelName: Level_6
+    mapPrefabs:
     - {fileID: 4224330338205466831, guid: 077a28794eca9ab45a794e45110ec7ee, type: 3}
     avoidRepeatingLastMap: 1
     playerPrefab: {fileID: 8228299723434981340, guid: 7a2f3af8f303ea14084067e492c48fda, type: 3}
@@ -7527,7 +7542,7 @@ MonoBehaviour:
     useManualCentipedeBounds: 0
     manualBoundsCenter: {x: 0, y: 0}
     manualBoundsSize: {x: 20, y: 20}
-  startLevelIndex: 0
+  startLevelIndex: 5
   spawnOnStart: 1
   reuseExistingPlayer: 0
   playerTag: Player

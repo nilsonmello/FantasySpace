@@ -12801,6 +12801,10 @@ PrefabInstance:
       propertyPath: m_CompositeOperation
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1400180282213808581, guid: 1147b77cbc47e254c830c7581cb98634, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3289612908335371176, guid: 1147b77cbc47e254c830c7581cb98634, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -12872,6 +12876,10 @@ PrefabInstance:
     - target: {fileID: 5593774982092477663, guid: 1147b77cbc47e254c830c7581cb98634, type: 3}
       propertyPath: m_LocalPosition.y
       value: -124.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7812763559078210329, guid: 1147b77cbc47e254c830c7581cb98634, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9129368049461648115, guid: 1147b77cbc47e254c830c7581cb98634, type: 3}
       propertyPath: m_Tiles.Array.size
@@ -78022,6 +78030,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: -4529811765586481682, guid: 0069c399c2a29a74e9120d226db49cc4, type: 3}
+    - target: {fileID: 1267155184964488776, guid: dfc89dfc36ed5774eb7b120e338fbb55, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1576170305352910348, guid: dfc89dfc36ed5774eb7b120e338fbb55, type: 3}
       propertyPath: m_Name
       value: Tutorial (1)
