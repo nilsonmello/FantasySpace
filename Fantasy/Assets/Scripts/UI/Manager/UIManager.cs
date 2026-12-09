@@ -73,6 +73,8 @@ public class UIManager : Singleton<UIManager>
 
     private bool introRunning;
 
+    private bool openCreditsOnMenu;
+
     protected override void Awake()
     {
         base.Awake();
@@ -187,7 +189,16 @@ public class UIManager : Singleton<UIManager>
             introRunning = false;
             SoundManager.Instance.PlayMusic(menuMusic);
             ToggleCanvas(mainCanvas, true);
-            ShowMainPanelImmediate();
+
+            if (openCreditsOnMenu)
+            {
+                openCreditsOnMenu = false;
+                ShowCreditsPanelImmediate();
+            }
+            else
+            {
+                ShowMainPanelImmediate();
+            }
             return;
         }
 
@@ -431,6 +442,12 @@ public class UIManager : Singleton<UIManager>
 
         if (levels == null)
         {
+            if (SceneManager.GetActiveScene().buildIndex + 1 >= SceneManager.sceneCountInBuildSettings)
+            {
+                EndGameToMenu();
+                return;
+            }
+
             int nextSceneLevelIndex = SceneManager.GetActiveScene().buildIndex + 1 - firstLevelBuildIndex;
 
             PlayWithLoading(nextSceneLevelIndex, () =>
@@ -448,6 +465,12 @@ public class UIManager : Singleton<UIManager>
             return;
         }
 
+        if (!levels.HasNextLevel)
+        {
+            EndGameToMenu();
+            return;
+        }
+
         int nextLevelIndex = levels.CurrentLevelIndex + 1;
 
         PlayWithLoading(nextLevelIndex, () =>
@@ -457,19 +480,24 @@ public class UIManager : Singleton<UIManager>
                 HideLoading();
 
                 SoundManager.Instance.StopAllSounds();
-
-                if (levels.HasNextLevel)
-                {
-                    SoundManager.Instance.PlayMusic(gameMusic);
-                    levels.NextLevel();
-                }
-                else
-                {
-                    SceneLoader.instance.LoadNext();
-                }
+                SoundManager.Instance.PlayMusic(gameMusic);
+                levels.NextLevel();
 
                 isLoadingNextScene = false;
             });
+        });
+    }
+
+    private void EndGameToMenu()
+    {
+        TransitionManager.Instance.PlaySceneTransition(() =>
+        {
+            SoundManager.Instance.StopAllSounds();
+
+            openCreditsOnMenu = true;
+            SceneLoader.instance.LoadNext();
+
+            isLoadingNextScene = false;
         });
     }
 
@@ -550,6 +578,16 @@ public class UIManager : Singleton<UIManager>
         TurOffPanels();
 
         SetFocusToButton(lastSelectedMainMenu != null ? lastSelectedMainMenu : firstButtonMainMenu);
+    }
+
+    private void ShowCreditsPanelImmediate()
+    {
+        TurOffPanels();
+
+        lastSelectedMainMenu = null;
+        ShowPanel(mainPanel, false);
+        ShowPanel(creditsPanel, true);
+        SetFocusToButton(firstButtonCredits);
     }
 
     public void ShowPlayPanel()
