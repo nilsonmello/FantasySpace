@@ -682,9 +682,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8274155347023673517}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 282.73636, y: -279.6002}
   m_SizeDelta: {x: 565.4727, y: 559.2004}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6017870737994297405
@@ -763,9 +763,9 @@ RectTransform:
   - {fileID: 2437703376417475896}
   - {fileID: 938539082992979533}
   - {fileID: 8237245630134007029}
-  - {fileID: 3735412969752258498}
   - {fileID: 2279349280555753759}
   - {fileID: 1175545745910961127}
+  - {fileID: 3735412969752258498}
   m_Father: {fileID: 6595645513173097946}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -891,10 +891,10 @@ MonoBehaviour:
   materialFormaStencil: {fileID: 2100000, guid: f83004d02c4fdd942a2653f07300ab8e, type: 2}
   decreaseButtonImage: {fileID: 7611074919783720421}
   increaseButtonImage: {fileID: 379890090798395106}
-  decreaseButtonSprite: {fileID: 2375905124493713598, guid: 63294a7507f4cb44ca495be18c79d4a1, type: 3}
-  increaseButtonSprite: {fileID: -6027706263257987338, guid: 2724b3c19e6a23f498570eded85e4a4a, type: 3}
-  highlightedDecreaseButtonSprite: {fileID: -6744478165908973667, guid: bb1f537a9168c77479f2b252558ae4d2, type: 3}
-  highlightedIncreaseButtonSprite: {fileID: 1653449789549425205, guid: a68b3c0ee94e35c45ac6b54575c9ad9b, type: 3}
+  decreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  increaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  highlightedDecreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  highlightedIncreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
 --- !u!114 &8574280616704407719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1538,9 +1538,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8274155347023673517}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 887.93616, y: -279.6002}
   m_SizeDelta: {x: 581.5269, y: 559.2004}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &187459533973187235
@@ -2314,9 +2314,9 @@ RectTransform:
   - {fileID: 3976048823338583998}
   m_Father: {fileID: 6901650274723133971}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 195.6325, y: -50}
   m_SizeDelta: {x: 391.265, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8560718225033743577
@@ -2997,9 +2997,9 @@ RectTransform:
   - {fileID: 4286202490071093304}
   - {fileID: 6130483089230156579}
   - {fileID: 3988984417085577858}
-  - {fileID: 7599103683957309552}
   - {fileID: 110815333112539800}
   - {fileID: 6414571460858642564}
+  - {fileID: 7599103683957309552}
   m_Father: {fileID: 7712986329172781075}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -3178,9 +3178,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8274155347023673517}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1501.1631, y: -279.6002}
   m_SizeDelta: {x: 581.5269, y: 559.2004}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5806442150914146073
@@ -9131,9 +9131,9 @@ RectTransform:
   - {fileID: 734468363313829191}
   m_Father: {fileID: 6991041406243933726}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 156.925, y: -55.41}
   m_SizeDelta: {x: 152.55, y: 51.02}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3810036557983298346
@@ -9445,9 +9445,9 @@ RectTransform:
   - {fileID: 3182958692548769052}
   m_Father: {fileID: 6901650274723133971}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 812.8975, y: -50}
   m_SizeDelta: {x: 391.265, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8441940156182431727
@@ -12770,9 +12770,9 @@ RectTransform:
   - {fileID: 7895611072278670674}
   m_Father: {fileID: 6901650274723133971}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1430.1626, y: -50}
   m_SizeDelta: {x: 391.265, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7944144015860289797
@@ -13904,7 +13904,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1219906493378267886
 RectTransform:
   m_ObjectHideFlags: 0
@@ -16785,9 +16785,9 @@ RectTransform:
   - {fileID: 922515475537305803}
   m_Father: {fileID: 6991041406243933726}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 156.925, y: -166.23}
   m_SizeDelta: {x: 152.55, y: 51.02}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &174571696357752947
@@ -17014,7 +17014,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &7838590697695515674
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17284,9 +17284,9 @@ RectTransform:
   - {fileID: 1381516190346086919}
   - {fileID: 5775041114955301665}
   - {fileID: 7070152978161866102}
-  - {fileID: 2480225874751268201}
   - {fileID: 4113107624036810149}
   - {fileID: 6115442131270603675}
+  - {fileID: 2480225874751268201}
   m_Father: {fileID: 6595645513173097946}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -17412,10 +17412,10 @@ MonoBehaviour:
   materialFormaStencil: {fileID: 2100000, guid: f83004d02c4fdd942a2653f07300ab8e, type: 2}
   decreaseButtonImage: {fileID: 1580917955982773391}
   increaseButtonImage: {fileID: 1986281750757745432}
-  decreaseButtonSprite: {fileID: 2375905124493713598, guid: 63294a7507f4cb44ca495be18c79d4a1, type: 3}
-  increaseButtonSprite: {fileID: -6027706263257987338, guid: 2724b3c19e6a23f498570eded85e4a4a, type: 3}
-  highlightedDecreaseButtonSprite: {fileID: -6744478165908973667, guid: bb1f537a9168c77479f2b252558ae4d2, type: 3}
-  highlightedIncreaseButtonSprite: {fileID: 1653449789549425205, guid: a68b3c0ee94e35c45ac6b54575c9ad9b, type: 3}
+  decreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  increaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  highlightedDecreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  highlightedIncreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
 --- !u!114 &2995263687222939821
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18552,9 +18552,9 @@ RectTransform:
   - {fileID: 3157445466030188079}
   - {fileID: 9089091558183526344}
   - {fileID: 1826275788459516465}
-  - {fileID: 1986606404290947817}
   - {fileID: 8211836244292533598}
   - {fileID: 270445486245190647}
+  - {fileID: 1986606404290947817}
   m_Father: {fileID: 6595645513173097946}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -18680,10 +18680,10 @@ MonoBehaviour:
   materialFormaStencil: {fileID: 2100000, guid: f83004d02c4fdd942a2653f07300ab8e, type: 2}
   decreaseButtonImage: {fileID: 9180648934000849966}
   increaseButtonImage: {fileID: 8259090960498494975}
-  decreaseButtonSprite: {fileID: 2375905124493713598, guid: 63294a7507f4cb44ca495be18c79d4a1, type: 3}
-  increaseButtonSprite: {fileID: -6027706263257987338, guid: 2724b3c19e6a23f498570eded85e4a4a, type: 3}
-  highlightedDecreaseButtonSprite: {fileID: -6744478165908973667, guid: bb1f537a9168c77479f2b252558ae4d2, type: 3}
-  highlightedIncreaseButtonSprite: {fileID: 1653449789549425205, guid: a68b3c0ee94e35c45ac6b54575c9ad9b, type: 3}
+  decreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  increaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  highlightedDecreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  highlightedIncreaseButtonSprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
 --- !u!114 &5598418676789130807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19020,7 +19020,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5850535448439554369
 RectTransform:
   m_ObjectHideFlags: 0
@@ -20731,7 +20731,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7712986329172781075
 RectTransform:
   m_ObjectHideFlags: 0
