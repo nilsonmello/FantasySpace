@@ -409,13 +409,32 @@ public class UIManager : Singleton<UIManager>
 
     public void RestartLevel()
     {
+        if (isLoadingNextScene) return;
+        isLoadingNextScene = true;
+
+        var levels = FindAnyObjectByType<LevelSpawnController>();
+        int levelIndex = levels != null
+            ? Mathf.Max(0, levels.CurrentLevelIndex)
+            : Mathf.Max(0, SceneManager.GetActiveScene().buildIndex - firstLevelBuildIndex);
+
+        float revealTime = TransitionManager.Instance.panelTransitionDuration * 0.5f;
+
+        TransitionManager.Instance.PlayPanelTransition(() =>
+        {
+            ToggleCanvas(gameOverCanvas, false);
+            BeginLoading(levelIndex, ReloadAfterLoading, false, revealTime);
+        });
+    }
+
+    private void ReloadAfterLoading()
+    {
         TransitionManager.Instance.PlaySceneTransition(() =>
         {
+            HideLoading();
+
             if (CutsceneVideoManager.Instance.IsPlaying)
-            {
-                CutsceneVideoManager.Instance.StopVideo(); 
-            }
-            
+                CutsceneVideoManager.Instance.StopVideo();
+
             ResetPause();
             ToggleCanvas(mainCanvas, false);
 
@@ -430,6 +449,8 @@ public class UIManager : Singleton<UIManager>
             {
                 SceneLoader.instance.ReloadCurrent();
             }
+
+            isLoadingNextScene = false;
         });
     }
 

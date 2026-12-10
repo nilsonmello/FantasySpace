@@ -46,6 +46,8 @@ public class NoiseLevelIndicator : MonoBehaviour
     private bool rising;
     private bool subscribed;
 
+    private LevelSpawnController levelController;
+
     private void Awake()
     {
         currentHeight = minHeight;
@@ -57,6 +59,10 @@ public class NoiseLevelIndicator : MonoBehaviour
 
     private void OnEnable()
     {
+        levelController = FindFirstObjectByType<LevelSpawnController>();
+        if (levelController != null)
+            levelController.Spawned += HandleSpawned;
+
         FindEmitter();
         Subscribe();
         ResetState();
@@ -65,6 +71,9 @@ public class NoiseLevelIndicator : MonoBehaviour
 
     private void OnDisable()
     {
+        if (levelController != null)
+            levelController.Spawned -= HandleSpawned;
+
         Unsubscribe();
         ResetState();
     }
@@ -76,10 +85,24 @@ public class NoiseLevelIndicator : MonoBehaviour
         rising = false;
     }
 
+    private void HandleSpawned(LevelSpawnController controller)
+    {
+        Unsubscribe();
+        emitter = null;
+
+        if (controller != null && controller.Player != null)
+            emitter = controller.Player.GetComponent<PlayerSoundEmitter>();
+
+        Subscribe();
+        ResetState();
+        Apply();
+    }
+
     private void Update()
     {
         if (emitter == null)
         {
+            subscribed = false;
             FindEmitter();
             Subscribe();
         }
@@ -152,7 +175,9 @@ public class NoiseLevelIndicator : MonoBehaviour
         if (emitter != null) return;
 
         var go = GameObject.FindGameObjectWithTag(playerTag);
-        if (go != null) emitter = go.GetComponent<PlayerSoundEmitter>();
+        if (go == null || !go.activeInHierarchy) return;
+
+        emitter = go.GetComponent<PlayerSoundEmitter>();
     }
 
     private void Subscribe()
@@ -165,9 +190,7 @@ public class NoiseLevelIndicator : MonoBehaviour
 
     private void Unsubscribe()
     {
-        if (!subscribed) return;
-
-        if (emitter != null)
+        if (emitter != null && subscribed)
             emitter.OnNoisePulse -= HandlePulse;
 
         subscribed = false;
